@@ -1,0 +1,1 @@
+glim_q4kxl_df2_n16_128k_kvq8: prompt=304 out=6603 | ttft=0.9с | декод 254.5 tok/s | компилируется=True | классов 10

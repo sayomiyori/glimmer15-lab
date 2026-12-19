@@ -1,0 +1,10 @@
+[qwen4_seppia_df2_low] 20/164 passed=20 (100.0%) | last=HumanEval/19 767.6 tok/s
+[qwen4_seppia_df2_low] 40/164 passed=39 (97.5%) | last=HumanEval/39 1278.6 tok/s
+[qwen4_seppia_df2_low] 60/164 passed=58 (96.7%) | last=HumanEval/59 946.6 tok/s
+[qwen4_seppia_df2_low] 80/164 passed=78 (97.5%) | last=HumanEval/79 876.8 tok/s
+[qwen4_seppia_df2_low] 100/164 passed=94 (94.0%) | last=HumanEval/99 906.2 tok/s
+[qwen4_seppia_df2_low] 120/164 passed=113 (94.2%) | last=HumanEval/119 760.9 tok/s
+[qwen4_seppia_df2_low] 140/164 passed=130 (92.9%) | last=HumanEval/139 1264.5 tok/s
+[qwen4_seppia_df2_low] 160/164 passed=147 (91.9%) | last=HumanEval/159 884.4 tok/s
+[qwen4_seppia_df2_low] 164/164 passed=150 (91.5%) | last=HumanEval/163 548.5 tok/s
+HUMANEVAL qwen4_seppia_df2_low: passed=150/164 (91.5%) | total_tok=53322 | wall=103.5s | mean_decode_tps=1118.1 | agg_wall_tps=515.0 | avg_ttft=263.4ms

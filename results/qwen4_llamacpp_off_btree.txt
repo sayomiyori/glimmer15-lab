@@ -1,0 +1,1 @@
+qwen4_llamacpp_off: prompt=184 out=9721 | ttft=0.22с | декод 121.5 tok/s | компилируется=True | классов 10

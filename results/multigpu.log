@@ -1,0 +1,11 @@
+STOPPED 2026-12-19T21:17:05+00:00
+0, 267 MiB
+1, 611 MiB
+2, 18182 MiB
+q8_layer_base | gpu0=15105MiB gpu1=15882MiB | decode avg/min/max: 37.2	37.2	37.3 | 
+q8_layer_df2 | gpu0=17541MiB gpu1=17558MiB | decode avg/min/max: 232.3	230.3	235.9 | draft acceptance = 0.40345 (  514 accepted /  1274 generated), mean len =  7.05
+FAILED q8_tensor_df2: /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca) /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b) <path>) 
+FAILED iq4_tensor_df2: /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca) /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b) <path>) 
+q8_layer_df2_full | gpu0=17541MiB gpu1=17558MiB | decode avg/min/max: 233.0	230.7	236.2 | draft acceptance = 0.40345 (  514 accepted /  1274 generated), mean len =  7.05
+MULTIGPUDONE
+RESTORED 2026-12-19T21:41:44+00:00 active=active models={"object":"list","data":[{"id":"qwen4-35b-a3b","object":"mod

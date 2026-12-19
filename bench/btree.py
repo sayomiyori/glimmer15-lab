@@ -13,7 +13,7 @@ PROMPT = (
 body = json.dumps({"model": model, "messages": [{"role": "user", "content": PROMPT}],
                    "max_tokens": 16384, "temperature": 0, "stream": True,
                    "stream_options": {"include_usage": True},
-                   "chat_template_kwargs": {"enable_thinking": False, "reasoning_effort": __import__("os").environ.get("GLIMMER_EFFORT", "low")}}).encode()
+                   "chat_template_kwargs": (lambda e: {"enable_thinking": False} if e == "off" else {"reasoning_effort": e})(__import__("os").environ.get("REASONING_EFFORT") or __import__("os").environ.get("GLIMMER_EFFORT", "low"))}).encode()
 req = urllib.request.Request(url.rstrip("/") + "/v1/chat/completions", data=body,
                              headers={"Content-Type": "application/json"})
 t0 = time.time(); ttft = None; usage = None; text = ""

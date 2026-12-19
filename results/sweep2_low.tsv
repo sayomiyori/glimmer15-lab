@@ -1,0 +1,13 @@
+name	decode_avg	min	max	spec_note
+base_q4	57.1	57.0	57.2	
+df2_n3	150.3	148.2	151.6	draft acceptance = 0.82398 (  426 accepted /   517 generated), mean len =  3.46
+df2_n12	297.7	295.7	301.5	draft acceptance = 0.47130 (  509 accepted /  1080 generated), mean len =  6.66
+df2_n16	335.4	323.4	341.6	draft acceptance = 0.44293 (  520 accepted /  1174 generated), mean len =  7.58
+df2_n24	336.3	322.5	343.2	draft acceptance = 0.44293 (  520 accepted /  1174 generated), mean len =  7.58
+df2_n32	335.1	323.5	342.0	draft acceptance = 0.44293 (  520 accepted /  1174 generated), mean len =  7.58
+iq4_df2_n16	372.5	369.6	377.2	draft acceptance = 0.53041 (  532 accepted /  1003 generated), mean len =  8.94
+iq4_df2_n24	373.4	370.1	379.0	draft acceptance = 0.53041 (  532 accepted /  1003 generated), mean len =  8.94
+df2_n16_pmin	329.3	328.2	330.2	draft acceptance = 0.47210 (  516 accepted /  1093 generated), mean len =  7.37
+df2_n16_ctx128k_kvq8	318.9	308.6	324.2	draft acceptance = 0.43322 (  519 accepted /  1198 generated), mean len =  7.49
+df2_n16_ctx128k_kvq4	360.8	321.8	381.3	draft acceptance = 0.40078 (  513 accepted /  1280 generated), mean len =  6.97
+SWEEPDONE

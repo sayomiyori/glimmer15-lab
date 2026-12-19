@@ -1,0 +1,1 @@
+glim_q8_df2_n16_2gpu_128k_kvq8: prompt=304 out=6383 | ttft=2.79с | декод 177.1 tok/s | компилируется=True | классов 10

@@ -1,0 +1,1 @@
+draft acceptance = 0.26593 (  359 accepted /  1350 generated), mean len =  4.99

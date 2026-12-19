@@ -1,0 +1,4 @@
+qwen4_llamacpp_off прогон 1: 126.9 tok/s (600 ток. за 5.1с)
+qwen4_llamacpp_off прогон 2: 127.7 tok/s (600 ток. за 4.8с)
+qwen4_llamacpp_off прогон 3: 127.2 tok/s (600 ток. за 4.8с)
+ИТОГ qwen4_llamacpp_off: средний декод 127.3 tok/s (мин 126.9 / макс 127.7)

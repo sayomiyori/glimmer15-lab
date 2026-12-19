@@ -1,0 +1,10 @@
+[qwen4_llamacpp_think1] 20/164 passed=20 (100.0%) | last=HumanEval/19 128.7 tok/s
+[qwen4_llamacpp_think1] 40/164 passed=38 (95.0%) | last=HumanEval/39 245.5 tok/s
+[qwen4_llamacpp_think1] 60/164 passed=58 (96.7%) | last=HumanEval/59 307.2 tok/s
+[qwen4_llamacpp_think1] 80/164 passed=77 (96.2%) | last=HumanEval/79 137.2 tok/s
+[qwen4_llamacpp_think1] 100/164 passed=93 (93.0%) | last=HumanEval/99 139.8 tok/s
+[qwen4_llamacpp_think1] 120/164 passed=110 (91.7%) | last=HumanEval/119 128.8 tok/s
+[qwen4_llamacpp_think1] 140/164 passed=129 (92.1%) | last=HumanEval/139 182.0 tok/s
+[qwen4_llamacpp_think1] 160/164 passed=147 (91.9%) | last=HumanEval/159 154.0 tok/s
+[qwen4_llamacpp_think1] 164/164 passed=150 (91.5%) | last=HumanEval/163 122.1 tok/s
+HUMANEVAL qwen4_llamacpp_think1: passed=150/164 (91.5%) | total_tok=53404 | wall=464.4s | mean_decode_tps=178.1 | agg_wall_tps=115.0 | avg_ttft=890.7ms

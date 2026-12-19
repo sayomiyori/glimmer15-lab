@@ -20,7 +20,7 @@ def once():
         "temperature": 0,
         "stream": True,
         "stream_options": {"include_usage": True},
-        "chat_template_kwargs": {"enable_thinking": False, "reasoning_effort": __import__("os").environ.get("GLIMMER_EFFORT", "low")},
+        "chat_template_kwargs": (lambda e: {"enable_thinking": False} if e == "off" else {"reasoning_effort": e})(__import__("os").environ.get("REASONING_EFFORT") or __import__("os").environ.get("GLIMMER_EFFORT", "low")),
     }
     req = urllib.request.Request(URL.rstrip("/") + "/v1/chat/completions",
                                 data=json.dumps(body).encode(),

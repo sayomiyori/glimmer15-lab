@@ -1,0 +1,10 @@
+[glim_q4kxl_df2_n16_128k_kvq8] 20/164 passed=20 (100.0%) | last=HumanEval/19 434.7 tok/s
+[glim_q4kxl_df2_n16_128k_kvq8] 40/164 passed=39 (97.5%) | last=HumanEval/39 331.3 tok/s
+[glim_q4kxl_df2_n16_128k_kvq8] 60/164 passed=59 (98.3%) | last=HumanEval/59 501.9 tok/s
+[glim_q4kxl_df2_n16_128k_kvq8] 80/164 passed=78 (97.5%) | last=HumanEval/79 602.2 tok/s
+[glim_q4kxl_df2_n16_128k_kvq8] 100/164 passed=98 (98.0%) | last=HumanEval/99 454.9 tok/s
+[glim_q4kxl_df2_n16_128k_kvq8] 120/164 passed=116 (96.7%) | last=HumanEval/119 572.4 tok/s
+[glim_q4kxl_df2_n16_128k_kvq8] 140/164 passed=136 (97.1%) | last=HumanEval/139 805.1 tok/s
+[glim_q4kxl_df2_n16_128k_kvq8] 160/164 passed=154 (96.2%) | last=HumanEval/159 1109.6 tok/s
+[glim_q4kxl_df2_n16_128k_kvq8] 164/164 passed=158 (96.3%) | last=HumanEval/163 1159.3 tok/s
+HUMANEVAL glim_q4kxl_df2_n16_128k_kvq8: passed=158/164 (96.3%) | total_tok=49252 | wall=334.0s | mean_decode_tps=692.3 | agg_wall_tps=147.5 | avg_ttft=1413.5ms

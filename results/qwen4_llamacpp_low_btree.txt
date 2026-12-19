@@ -1,0 +1,1 @@
+qwen4_llamacpp_think1: prompt=183 out=11076 | ttft=28.13с | декод 174.8 tok/s | компилируется=True | классов 11

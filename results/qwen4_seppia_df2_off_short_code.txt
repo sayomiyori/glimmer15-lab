@@ -1,0 +1,4 @@
+qwen4_seppia_df2_off прогон 1: 638.5 tok/s (600 ток. за 1.2с)
+qwen4_seppia_df2_off прогон 2: 681.4 tok/s (600 ток. за 0.9с)
+qwen4_seppia_df2_off прогон 3: 681.5 tok/s (600 ток. за 0.9с)
+ИТОГ qwen4_seppia_df2_off: средний декод 667.1 tok/s (мин 638.5 / макс 681.5)

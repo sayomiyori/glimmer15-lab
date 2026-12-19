@@ -1,0 +1,11 @@
+name	decode_avg	min	max	spec_note
+base_q4		
+df2_n3		draft acceptance = 0.82398 (  426 accepted /   517 generated), mean len =  3.46
+df2_n5	212.9	211.9	214.7	draft acceptance = 0.74566 (  472 accepted /   633 generated), mean len =  4.72
+df2_n8	249.9	245.6	252.3	draft acceptance = 0.61057 (  497 accepted /   814 generated), mean len =  5.87
+df2_n16	336.2	325.3	342.1	draft acceptance = 0.44293 (  520 accepted /  1174 generated), mean len =  7.58
+ngram_mod	363.7	56.9	957.7	draft acceptance = 1.00000 (  589 accepted /   589 generated), mean len = 59.90
+df2_n8_kvq8	242.3	234.1	246.6	draft acceptance = 0.60982 (  497 accepted /   815 generated), mean len =  5.87
+iq4_base	55.5	55.4	55.5	
+iq4_df2_n8	259.8	259.3	260.0	draft acceptance = 0.71289 (  509 accepted /   714 generated), mean len =  6.66
+SWEEPDONE

@@ -1,0 +1,1 @@
+qwen4_seppia_df2_low: prompt=183 out=11973 | ttft=12.74с | декод 1007.5 tok/s | компилируется=True | классов 10

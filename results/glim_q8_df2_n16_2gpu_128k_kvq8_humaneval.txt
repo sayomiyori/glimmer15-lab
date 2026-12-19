@@ -1,0 +1,10 @@
+[glim_q8_df2_n16_2gpu_128k_kvq8] 20/164 passed=20 (100.0%) | last=HumanEval/19 320.3 tok/s
+[glim_q8_df2_n16_2gpu_128k_kvq8] 40/164 passed=40 (100.0%) | last=HumanEval/39 324.4 tok/s
+[glim_q8_df2_n16_2gpu_128k_kvq8] 60/164 passed=60 (100.0%) | last=HumanEval/59 250.2 tok/s
+[glim_q8_df2_n16_2gpu_128k_kvq8] 80/164 passed=80 (100.0%) | last=HumanEval/79 649.0 tok/s
+[glim_q8_df2_n16_2gpu_128k_kvq8] 100/164 passed=100 (100.0%) | last=HumanEval/99 376.0 tok/s
+[glim_q8_df2_n16_2gpu_128k_kvq8] 120/164 passed=119 (99.2%) | last=HumanEval/119 345.6 tok/s
+[glim_q8_df2_n16_2gpu_128k_kvq8] 140/164 passed=139 (99.3%) | last=HumanEval/139 348.9 tok/s
+[glim_q8_df2_n16_2gpu_128k_kvq8] 160/164 passed=157 (98.1%) | last=HumanEval/159 1329.8 tok/s
+[glim_q8_df2_n16_2gpu_128k_kvq8] 164/164 passed=161 (98.2%) | last=HumanEval/163 1052.3 tok/s
+HUMANEVAL glim_q8_df2_n16_2gpu_128k_kvq8: passed=161/164 (98.2%) | total_tok=47375 | wall=458.0s | mean_decode_tps=475.6 | agg_wall_tps=103.4 | avg_ttft=1985.1ms
