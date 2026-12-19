@@ -1,0 +1,6 @@
+{
+ "id": "c2-pagination",
+ "scenario": "multifile",
+ "title": "Add pagination across repository, service and tests",
+ "prompt": "Add pagination. shop/repository.py stores the rows; shop/service.py must expose list_products(page, per_page) returning (items, total), with page starting at 1. Page 0 or a negative per_page raise ValueError. The tests in the workspace must be updated to cover the new function and must pass. Use run_tests until it passes."
+}

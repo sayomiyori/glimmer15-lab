@@ -1,0 +1,6 @@
+{
+ "id": "a1-merge-intervals",
+ "scenario": "codegen",
+ "title": "Implement merge_intervals",
+ "prompt": "Create solution.py with a function merge_intervals(intervals).\nintervals is a list of [start, end] integer pairs, unordered.\nReturn a sorted list of merged pairs: overlapping and touching ranges are joined, and the input must not be mutated. Handle the empty list.\nUse run_tests to check your work before you finish."
+}

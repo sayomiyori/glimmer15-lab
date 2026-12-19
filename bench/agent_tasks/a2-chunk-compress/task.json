@@ -1,0 +1,6 @@
+{
+ "id": "a2-chunk-compress",
+ "scenario": "codegen",
+ "title": "Implement chunk and compress_ranges",
+ "prompt": "Create solution.py with two functions.\nchunk(seq, n): split seq into consecutive lists of length n, the last one may be shorter. Raise ValueError if n < 1. chunk([], 3) is [].\ncompress_ranges(numbers): given a sorted list of unique ints, return a compact string where runs of three or more become \"a-b\", shorter runs stay comma separated. compress_ranges([]) is the empty string.\nUse run_tests before you finish."
+}

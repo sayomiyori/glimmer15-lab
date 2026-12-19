@@ -1,0 +1,6 @@
+{
+ "id": "a3-parse-duration",
+ "scenario": "codegen",
+ "title": "Implement parse_duration",
+ "prompt": "Create solution.py with parse_duration(text) returning whole seconds.\nAccepted units: w, d, h, m, s. Segments appear in that order, each at most once, e.g. \"1d2h30m\". A bare number means seconds: \"45\" is 45. Empty string, unknown unit, repeated unit or non-numeric value raise ValueError.\nUse run_tests before you finish."
+}

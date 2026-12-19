@@ -1,0 +1,6 @@
+{
+ "id": "c1-price-rename",
+ "scenario": "multifile",
+ "title": "Rename price to unit_price across the package",
+ "prompt": "Rename the Product.price field to unit_price everywhere it is used: models.py, service.py and the tests. Keep a read-only compatibility property Product.price that returns unit_price, because external callers still use it. Do not break the existing tests. Use run_tests until it passes."
+}

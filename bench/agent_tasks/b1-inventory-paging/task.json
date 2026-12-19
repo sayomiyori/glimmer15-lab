@@ -1,0 +1,6 @@
+{
+ "id": "b1-inventory-paging",
+ "scenario": "debug",
+ "title": "Fix pagination and stock filter",
+ "prompt": "inventory.py has two bugs. test_inventory.py shows one of them failing.\npage(items, size, number) must return the slice for a 1-based page number: page([1,2,3,4], 2, 1) is [1,2] and page([1,2,3,4], 2, 3) is [].\nin_stock(rows) must keep only rows whose qty is strictly greater than zero.\nDo not edit the tests. Use run_tests until it passes."
+}

@@ -1,0 +1,4 @@
+llamacpp-q4kxl-low прогон 1: 56.3 tok/s (600 ток. за 12.9с)
+llamacpp-q4kxl-low прогон 2: 56.2 tok/s (600 ток. за 12.8с)
+llamacpp-q4kxl-low прогон 3: 56.3 tok/s (600 ток. за 12.8с)
+ИТОГ llamacpp-q4kxl-low: средний декод 56.3 tok/s (мин 56.2 / макс 56.3)

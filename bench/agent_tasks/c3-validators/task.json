@@ -1,0 +1,6 @@
+{
+ "id": "c3-validators",
+ "scenario": "multifile",
+ "title": "Extract validation into validators.py",
+ "prompt": "Move the inline validation out of shop/service.py into a new module shop/validators.py with validate_email(value) and validate_quantity(value). service.create must call them and raise ValueError with the same messages as now. The tests must keep passing and should be extended with a case for the new module. Use run_tests until it passes."
+}

@@ -1,0 +1,1 @@
+llamacpp-q4kxl-low: prompt=304 out=6956 | ttft=1.88с | декод 47.3 tok/s | компилируется=True | классов 10

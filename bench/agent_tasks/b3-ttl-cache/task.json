@@ -1,0 +1,6 @@
+{
+ "id": "b3-ttl-cache",
+ "scenario": "debug",
+ "title": "Fix TTL cache expiry and sliding window",
+ "prompt": "cache.py has a TTL cache with an injectable clock. Two bugs: an entry that is exactly ttl seconds old is still returned, and reading a value does not refresh its timestamp. Required behaviour: an entry expires when age >= ttl, and get() restarts the ttl. Do not edit the tests. Use run_tests until it passes."
+}

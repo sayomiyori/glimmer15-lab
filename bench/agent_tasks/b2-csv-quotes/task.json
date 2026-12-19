@@ -1,0 +1,6 @@
+{
+ "id": "b2-csv-quotes",
+ "scenario": "debug",
+ "title": "Fix quoted CSV parsing",
+ "prompt": "csvparse.py breaks on quoted fields: a comma inside double quotes splits the cell, and doubled quotes (\"\" inside a quoted field) are left as two characters.\nparse_line must split on commas outside quotes, unquote quoted fields and turn \"\" into \".\nload(text) must keep working. Do not edit the tests. Use run_tests until it passes."
+}
