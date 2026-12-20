@@ -4,6 +4,8 @@ Hands-on measurements of **Muse Glimmer 1.5 30B** (Meta, Apache 2.0, dense, mult
 
 [Русская версия](README.ru.md)
 
+> **Cross-model comparison:** See the flagship hub [`rtx3090-llm-benchmarks`](https://github.com/sayomiyori/rtx3090-llm-benchmarks) ([live dashboard](https://sayomiyori.github.io/rtx3090-llm-benchmarks/)) for SVG charts comparing **Qwen4-35B-A3B**, **Glimmer 1.5 30B**, **GLM-5.3-Flash**, and **DeepSeek-V4.1-Flash-1214**.
+
 > **Status: 2026-12-20.** Complete single-card & 2-card baseline for Glimmer 1.5 (`llama.cpp` b13413) vs Qwen4-35B-A3B (`seppia` 0.6.x + `llama.cpp` b13413), including `panel`, `club_probe`, `realdepth`, `long_gen`, `batch 1/4/8`, 9-task `agent_loop`, and fair-budget (`--max-tokens 16384`) reasoning-effort scaling.
 
 ## TL;DR

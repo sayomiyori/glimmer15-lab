@@ -4,6 +4,8 @@
 
 [English version](README.md)
 
+> **Общее сравнение 4 моделей:** см. флагманский хаб [`rtx3090-llm-benchmarks`](https://github.com/sayomiyori/rtx3090-llm-benchmarks) ([интерактивный дашборд](https://sayomiyori.github.io/rtx3090-llm-benchmarks/)) с SVG-графиками по **Qwen4-35B-A3B**, **Glimmer 1.5 30B**, **GLM-5.3-Flash** и **DeepSeek-V4.1-Flash-1214**.
+
 > **Статус: 20.12.2026.** Полный прогон Glimmer 1.5 (`llama.cpp` b13413) против Qwen4-35B-A3B (`seppia` 0.6.x + `llama.cpp` b13413), включая `panel`, `club_probe`, `realdepth`, `long_gen`, `batch 1/4/8`, агентный цикл на 9 задач и честный свип уровней рассуждения (`--max-tokens 16384`).
 
 ## Коротко
