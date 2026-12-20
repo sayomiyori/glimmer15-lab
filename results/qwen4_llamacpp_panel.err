@@ -1,0 +1,7 @@
+smoke    PASS   3847.6 tok/s  ttft  490.8 ms  
+ru       PASS    548.3 tok/s  ttft  498.3 ms  
+math     PASS    337.0 tok/s  ttft  186.5 ms  
+json     FAIL    306.7 tok/s  ttft  459.0 ms  не JSON
+code     PASS    243.5 tok/s  ttft  794.2 ms  
+tool     FAIL    207.2 tok/s  ttft  859.1 ms  не JSON
+catalog  FAIL    360.5 tok/s  ttft  667.0 ms  ответ: У меня нет доступа к вашему каталогу — в запросе нет никаких данных. Пришлите та

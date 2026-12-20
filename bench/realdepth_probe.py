@@ -33,7 +33,7 @@ prompt = ("Ниже технический документ. Сделай его
 
 body = json.dumps({"model": MODEL,
                    "messages": [{"role": "user", "content": prompt}],
-                   "max_tokens": 300, "temperature": 0, "stream": True,
+                   "max_tokens": int(__import__("os").environ.get("MAX_TOKENS", "300")), "temperature": 0, "stream": True,
                    "stream_options": {"include_usage": True},
                    "chat_template_kwargs": (lambda e: {"enable_thinking": False} if e == "off" else {"reasoning_effort": e})(__import__("os").environ.get("REASONING_EFFORT") or __import__("os").environ.get("GLIMMER_EFFORT", "low"))}).encode()
 req = urllib.request.Request(URL.rstrip("/") + "/v1/chat/completions", data=body,
@@ -51,16 +51,19 @@ with urllib.request.urlopen(req, timeout=1800) as r:
         if o.get("usage"):
             usage = o["usage"]
         for c in o.get("choices", []):
-            d = (c.get("delta") or {}).get("content") or ""
+            dl = c.get("delta") or {}
+            d = dl.get("content") or ""
+            r_tok = dl.get("reasoning_content") or dl.get("reasoning") or ""
+            if (d or r_tok) and ttft is None:
+                ttft = time.time() - t0
             if d:
-                if ttft is None:
-                    ttft = time.time() - t0
                 text += d
 wall = time.time() - t0
 n = (usage or {}).get("completion_tokens", 0)
 pt = (usage or {}).get("prompt_tokens", 0)
-dec = n / (wall - ttft) if ttft and wall > ttft else 0
-print(f"prompt={pt} tok  out={n} tok  prefill={ttft:.1f}s ({pt/ttft:.0f} tok/s)  "
+ttft_v = ttft if ttft is not None else wall
+dec = n / (wall - ttft_v) if wall > ttft_v else 0
+print(f"prompt={pt} tok  out={n} tok  prefill={ttft_v:.1f}s ({pt/ttft_v if ttft_v else 0:.0f} tok/s)  "
       f"decode={dec:.1f} tok/s  wall={wall:.1f}s")
 print("--- начало ответа ---")
 print(text[:300])

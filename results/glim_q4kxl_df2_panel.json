@@ -1,0 +1,89 @@
+{
+ "label": "glim_q4kxl_df2",
+ "model": "muse-glimmer-1.5-30b",
+ "base": "http://127.0.0.1:8013",
+ "results": [
+  {
+   "id": "smoke",
+   "title": "Отклик",
+   "ok": true,
+   "detail": "",
+   "answer": "Да",
+   "tokens": 78,
+   "ttft_ms": 1124.4,
+   "wall_s": 1.12,
+   "gen_tps": 361897.91
+  },
+  {
+   "id": "ru",
+   "title": "Русский список",
+   "ok": true,
+   "detail": "",
+   "answer": "Париж\nЛондон\nБерлин",
+   "tokens": 89,
+   "ttft_ms": 683.3,
+   "wall_s": 0.8,
+   "gen_tps": 788.38
+  },
+  {
+   "id": "math",
+   "title": "Арифметика",
+   "ok": true,
+   "detail": "",
+   "answer": "391",
+   "tokens": 64,
+   "ttft_ms": 485.3,
+   "wall_s": 0.49,
+   "gen_tps": 188640.52
+  },
+  {
+   "id": "json",
+   "title": "Строгий JSON",
+   "ok": true,
+   "detail": "",
+   "answer": "{\"city\": \"Москва\", \"population_million\": 13.2}",
+   "tokens": 134,
+   "ttft_ms": 888.7,
+   "wall_s": 0.92,
+   "gen_tps": 3767.68
+  },
+  {
+   "id": "code",
+   "title": "Код",
+   "ok": true,
+   "detail": "",
+   "answer": "def fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a",
+   "tokens": 201,
+   "ttft_ms": 1407.8,
+   "wall_s": 1.48,
+   "gen_tps": 2646.16
+  },
+  {
+   "id": "tool",
+   "title": "Tool-call",
+   "ok": true,
+   "detail": "",
+   "answer": "{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Казань\"}}",
+   "tokens": 102,
+   "ttft_ms": 800.6,
+   "wall_s": 0.87,
+   "gen_tps": 1426.92
+  },
+  {
+   "id": "catalog",
+   "title": "Неизвестный остаток",
+   "ok": true,
+   "detail": "",
+   "answer": "Нет данных",
+   "tokens": 126,
+   "ttft_ms": 1056.8,
+   "wall_s": 1.09,
+   "gen_tps": 3616.77
+  }
+ ],
+ "summary": {
+  "passed": 7,
+  "total": 7,
+  "wall_s": 6.78
+ }
+}

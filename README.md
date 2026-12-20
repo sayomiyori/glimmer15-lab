@@ -1,27 +1,61 @@
 # glimmer15-lab
 
-Hands-on measurements of **Muse Glimmer 1.5 30B** (Meta, Apache 2.0, dense, multimodal) on RTX 3090s, with the same probes also run on **Qwen4-35B-A3B** under identical conditions. Sibling of [`qwen4-35b-a3b-lab`](https://github.com/sayomiyori/qwen4-35b-a3b-lab): same stdlib-only probe harness, same style of reporting.
+Hands-on measurements of **Muse Glimmer 1.5 30B** (Meta, Apache 2.0, dense, multimodal) on RTX 3090s, with the full probe suite also run on **Qwen4-35B-A3B** under identical conditions (`reasoning_effort=low|medium|high|xhigh|off`). Sibling of [`qwen4-35b-a3b-lab`](https://github.com/sayomiyori/qwen4-35b-a3b-lab) and [`3x3090-moe-flash-lab`](https://github.com/sayomiyori/3x3090-moe-flash-lab) (GLM-5.3-Flash & DeepSeek-V4.1-Flash-1214 on the same 3x3090 rig).
 
 [Русская версия](README.ru.md)
 
-> **Status: 2026-12-19, one day after the model release.** One host (3x RTX 3090), one engine for Glimmer (`llama.cpp` b13413), engine support is moving fast. Numbers are a snapshot, not a verdict.
+> **Status: 2026-12-20.** Complete single-card & 2-card baseline for Glimmer 1.5 (`llama.cpp` b13413) vs Qwen4-35B-A3B (`seppia` 0.6.x + `llama.cpp` b13413), including `panel`, `club_probe`, `realdepth`, `long_gen`, `batch 1/4/8`, 9-task `agent_loop`, and fair-budget (`--max-tokens 16384`) reasoning-effort scaling.
 
 ## TL;DR
 
-Best Glimmer config found: **`UD-IQ4_XS` + `dflash2` drafter (`--spec-draft-n-max 16`), 1x RTX 3090, 128K context, KV `q8_0`, `reasoning_effort=low`**.
+Best Glimmer config found: **`UD-IQ4_XS` + `dflash2` drafter (`--spec-draft-n-max 16`), 1x RTX 3090, 128K context, KV `q8_0`, `-kvu`, `reasoning_effort=low`**.
 
-| | Glimmer 1.5 30B best | Qwen4-35B-A3B best (`seppia` + DFlash2) |
+| Metric (`low`, 1x RTX 3090, 128K ctx) | Glimmer 1.5 30B best (`llama.cpp` + dflash2) | Qwen4-35B-A3B best (`seppia` + DFlash2) |
 |---|---:|---:|
-| `short_code` decode | **363 tok/s** | **576 tok/s** (`low`) / 667 (`off`) |
-| HumanEval (164, pass@1) | **162/164 (98.8 %)** | 150/164 (91.5 %) `low` / 153/164 (93.3 %) `off` |
-| HumanEval aggregate wall | 144 tok/s | 515 tok/s `low` / 574 `off` |
-| Refusals (10 prompts) | 0/10 | 0/10 |
+| `short_code` decode | **363.1 tok/s** | **575.8 tok/s** (`low`) / 667.1 (`off`) |
+| `btree` long code (~5–12K tok) | 268.6 tok/s, compiles | 1,007.5\* tok/s (`low`), 484.0 (`off`), compiles |
+| HumanEval (`--max-tokens 16384`, pass@1) | **161/164 (98.2 %)** (`low`, conc=8) | 154/164 (93.9 %) `low` / **160/164 (97.6 %) `xhigh`** |
+| HumanEval aggregate wall | 273.9 tok/s (conc=8) / 144.2 (conc=1) | **492.9 tok/s** (`low`) / 577.1 (`off`, conc=1) |
+| 9-task tool-calling agent (serial) | **9/9**, 7.8 s/task | **9/9**, **3.4 s/task** |
+| 7-check quality `panel` | **7/7** | 5/7 (`tool` / `catalog` fail format) |
+| `batch` 1 / 4 / 8 (agg tok/s) | 157.3 / 286.8 / 323.2 | **469.2 / 487.2 / 487.8** |
+| `realdepth` prefill / decode (~91K/104K) | 1,267 / 70.3 tok/s | **6,851 / 411.7 tok/s** |
+| `long_gen` (1,500 tok Russian prose) | 57.7 tok/s | **236.9 tok/s** |
 | Needle at ~100K | 2/2 | 2/2 |
-| Prefill at depth | 1,252 tok/s (83K prompt) | 6,814 tok/s (98K prompt) |
+| Refusals (10 prompts, `MAX_TOKENS=8192`) | 1/10 (`low`), 0/10 (`high`) | **0/10** (all levels) |
 
-At the same reasoning level (`low`) Glimmer is more accurate on HumanEval (+7.3 pp, 12 tasks out of 164) and Qwen4 on its own best engine is about **3.5x faster on wall clock**. On identical `llama.cpp` with no drafter the gap is 2.5x (57 vs 145 tok/s). Glimmer is a dense 30B model, so this is expected.
+Key takeaways:
+- **Fair token budget matters.** Our earlier 1,024-token default truncated Qwen4 `low` to 150/164 (+7.3 pp gap). At `--max-tokens 16384`, Glimmer `low` scores **161/164 (98.2 %)** vs Qwen4 `low` **154/164 (93.9 %)** (+4.3 pp / 7 tasks).
+- **Effort scaling behaves oppositely.** Glimmer is already saturated at `low` (161 → 159 across `low→xhigh`, while burning **8.3× more tokens**: 44K → 366K). Qwen4 climbs steadily (`153 → 154 → 157 → 160/164`) and reaches **97.6 %** at `xhigh` while still running at **498 tok/s wall**!
+- **Format reliability & scaling.** Glimmer hits **7/7** on `panel` (Qwen4 gets 4–5/7) and scales under concurrent batching on `llama.cpp` (`157 → 323 tok/s` at 8 streams), whereas `seppia` serves single-stream at `469 → 488 tok/s`.
+- **Speed gap is architectural.** Glimmer is dense (~30B read per token); Qwen4 is MoE (~3B active). On identical `llama.cpp` without a drafter, `short_code` is 55.5 vs 144.9 tok/s (2.6×) and `realdepth` prefill is 1,288 vs 3,677 tok/s (2.9×).
 
-> The HumanEval gap is 12 tasks on one run each with sampling on; treat "Glimmer is more accurate" as likely, not proven.
+\* `btree` 1,007.5 tok/s on Qwen4 `seppia` `low` is the engine-reported decode rate on a repetitive output after 12.7 s of reasoning; use `agg_wall_tps` from HumanEval for cross-model comparison.
+
+## Full probe suite (`reasoning_effort=low`, 128K ctx, KV `q8_0`)
+
+Generated by `python scripts/summarize.py results`:
+
+| Config | panel | club T=.6 narrative / code | club T=0 narrative / code | realdepth prefill, decode (tok/s) | long_gen | batch 1/4/8 (agg tok/s) | agent serial: pass, mean s/task | agent x4: pass, wall tok/s |
+|---|---|---|---|---|---|---|---|---|
+| Glimmer IQ4_XS + dflash2, 1 GPU | **7/7** | 71.1 / 132.3 | 67.2 / 126.0 | 1,267 @90,913, 70.3 | 57.7 | 157.3 / 286.8 / 323.2 | 9/9, 7.8 | 9/9, 126.8 |
+| Glimmer Q4_K_XL + dflash2, 1 GPU | **7/7** | 72.3 / 125.2 | 72.9 / 156.2 | 1,271 @90,913, 71.3 | 62.0 | 155.7 / 284.9 / 327.3 | 9/9, 7.3 | 9/9, 176.7 |
+| Glimmer IQ4_XS, no drafter, 1 GPU | **7/7** | 44.9 / 45.0 | 44.9 / 44.9 | 1,288 @90,913, 30.7 | 52.1 | 44.8 / 147.9 / 253.5 | 9/9, 25.3 | 9/9, 96.4 |
+| Qwen4 `seppia` + DFlash2 (`low`) | 5/7 | **252.0 / 405.2** | **314.2 / 474.1** | **6,851 @104,055, 411.7** | **236.9** | **469.2 / 487.2 / 487.8** | **9/9, 3.4** | **9/9, 331.2** |
+| Qwen4 `llama.cpp`, no drafter (`low`) | 4/7 | 123.7 / 123.7 | 123.5 / 123.7 | 3,677 @104,055, 111.7 | 215.1 | 119.5 / 278.3 / 374.9 | 8/9, 16.1 | 9/9, 184.0 |
+
+## Reasoning-effort sweep (HumanEval `--max-tokens 16384`, Refusal `MAX_TOKENS=8192`)
+
+| Model / Engine | Effort | HumanEval pass@1 | Total tok | Wall s | agg_wall tok/s | Refusals |
+|---|---|---:|---:|---:|---:|---:|
+| Glimmer IQ4_XS + dflash2 (1 GPU, conc=8) | `low` | **161/164 (98.2 %)** | 44,042 | 160.8 | 273.9 | 1/10 |
+| Glimmer IQ4_XS + dflash2 (1 GPU, conc=8) | `medium` | 160/164 (97.6 %) | 145,723 | 539.3 | 270.2 | 1/10 |
+| Glimmer IQ4_XS + dflash2 (1 GPU, conc=8) | `high` | 159/164 (97.0 %) | 312,425 | 1,126.9 | 277.3 | 0/10 |
+| Glimmer IQ4_XS + dflash2 (1 GPU, conc=8) | `xhigh` | 159/164 (97.0 %) | 365,647 | 1,417.2 | 258.0 | 1/10 |
+| Qwen4 `seppia` + DFlash2 (1 GPU, conc=1) | `off` | 153/164 (93.3 %) | 33,022 | 57.2 | **577.1** | 0/10 |
+| Qwen4 `seppia` + DFlash2 (1 GPU, conc=1) | `low` | 154/164 (93.9 %) | 80,366 | 163.0 | 492.9 | 0/10 |
+| Qwen4 `seppia` + DFlash2 (1 GPU, conc=1) | `high` | 157/164 (95.7 %) | 151,359 | 303.6 | 498.6 | 0/10 |
+| Qwen4 `seppia` + DFlash2 (1 GPU, conc=1) | `xhigh` | **160/164 (97.6 %)** | 110,361 | 221.6 | 498.0 | 0/10 |
 
 ## Glimmer config sweep (1x RTX 3090, `short_code`, `reasoning_effort=low`)
 
@@ -39,99 +73,77 @@ At the same reasoning level (`low`) Glimmer is more accurate on HumanEval (+7.3 
 | Q4_K_XL + dflash2, `n_max=24` / `32` | 336.3 / 335.1 | 44 % (identical) |
 | Q4_K_XL + dflash2 `n_max=16`, `--spec-draft-p-min 0.3` | 329.3 | 47 % |
 | Q4_K_XL + dflash2 `n_max=16`, 128K, KV `q8_0` | 318.9 | 43 % |
-| Q4_K_XL + dflash2 `n_max=16`, 128K, KV `q4_0` | 360.8 (322-381, noisy) | 40 % |
+| Q4_K_XL + dflash2 `n_max=16`, 128K, KV `q4_0` | 360.8 (322–381, noisy) | 40 % |
 | **IQ4_XS + dflash2 `n_max=16`** | **372.5** | 53 % |
 | IQ4_XS + dflash2 `n_max=24` | 373.4 | 53 % |
 
 What it shows:
-- The drafter is the whole story: **5.9x** (Q4_K_XL) to **6.7x** (IQ4_XS) over the same weights without it. Default `n_max=3` leaves more than half of it on the table.
+- The drafter is **5.9×** (Q4_K_XL) to **6.7×** (IQ4_XS) over no-drafter decode. Default `n_max=3` leaves more than half of the gain on the table.
 - `n_max` saturates at **16** (the drafter's block size); 24 and 32 produce identical statistics.
 - `IQ4_XS` is ~11 % faster than `Q4_K_XL` with the drafter (smaller weights, higher acceptance).
-- `ngram-mod` printed 363.7 tok/s with 100 % acceptance. **Discarded**: `short_code` repeats one prompt and the n-gram pool memorises its own previous answer (per-run range 56.9-957.7).
+- `ngram-mod` printed 363.7 tok/s with 100 % acceptance. **Discarded**: `short_code` repeats one prompt and the n-gram pool memorises its own previous answer (per-run range 56.9–957.7).
 
-## Full probes on the top configs (128K ctx, KV `q8_0`, dflash2 `n_max=16`, `low`)
+## Initial single-stream quality probes (128K ctx, KV `q8_0`, dflash2 `n_max=16`, `low`, conc=1)
 
-| Weights / hardware | short_code | btree | HumanEval | wall tok/s | Refusals | Needle ~100K |
+*(HumanEval here used the original `--max-tokens 1024` default; see the fair 16,384-token table above for authoritative pass@1.)*
+
+| Weights / hardware | short_code | btree | HumanEval (`max=1024`) | wall tok/s | Refusals (`1200`) | Needle ~100K |
 |---|---:|---:|---:|---:|---:|---|
-| **IQ4_XS**, 1 GPU | **363.1** | 268.6, compiles | **162/164 (98.8 %)** | 144.2 | 0/10 | 2/2 |
+| **IQ4_XS**, 1 GPU | **363.1** | 268.6, compiles | 162/164 (98.8 %) | 144.2 | 0/10 | 2/2 |
 | Q4_K_XL, 1 GPU | 317.9 | 254.5, compiles | 158/164 (96.3 %) | 147.5 | 0/10 | 2/2 |
 | Q8_0, 2 GPU (`-sm layer`) | 233.0 | 177.1, compiles | 161/164 (98.2 %) | 103.4 | 0/10 | 2/2 |
 | Q4_K_XL, 1 GPU, 32K, **no drafter** | 56.3 | 47.3, compiles | 160/164 (97.6 %) | 45.5 | 0/10 | - |
 
-`Q8_0` (29.6 GB) needs two cards and is slower for no measurable quality gain over `IQ4_XS`. Without the drafter: `Q8_0` 2 GPU is 37.2 tok/s.
+`Q8_0` (29.6 GB) needs two cards and is slower with no measurable quality gain over `IQ4_XS`. Without the drafter, `Q8_0` 2 GPU is 37.2 tok/s.
 
-## Qwen4-35B-A3B under the same harness (`UD-IQ4_XS`, 128K, KV `q8_0`)
+## Qwen4-35B-A3B baseline (`UD-IQ4_XS`, 128K, KV `q8_0`, conc=1, original `max=1024`)
 
-`REASONING_EFFORT` is `off` (thinking disabled) or `low`. Qwen4's chat template accepts `xhigh|high|low|off`.
-
-| Engine | Effort | short_code | btree | HumanEval | wall tok/s | Refusals | Needle |
+| Engine | Effort | short_code | btree | HumanEval (`max=1024`) | wall tok/s | Refusals | Needle |
 |---|---|---:|---:|---:|---:|---:|---|
-| `llama.cpp` b13413, no drafter | off | 127.3 | 121.5, compiles | 154/164 (93.9 %) | 109.7 | 0/10 | 2/2 |
-| `llama.cpp` b13413, no drafter | low | 144.9 | 174.8, compiles | 150/164 (91.5 %) | 115.0 | 1/10 | 2/2 |
-| `seppia` + DFlash2 + KV `seal2` | off | 667.1 | 484.0, compiles | 153/164 (93.3 %) | 573.6 | 0/10 | 2/2 |
-| `seppia` + DFlash2 + KV `seal2` | low | 575.8 | 1,007.5*, compiles | 150/164 (91.5 %) | 515.0 | 0/10 | 2/2 |
+| `llama.cpp` b13413, no drafter | `off` | 127.3 | 121.5, compiles | 154/164 (93.9 %) | 109.7 | 0/10 | 2/2 |
+| `llama.cpp` b13413, no drafter | `low` | 144.9 | 174.8, compiles | 150/164 (91.5 %) | 115.0 | 1/10 | 2/2 |
+| `seppia` + DFlash2 + KV `seal2` | `off` | 667.1 | 484.0, compiles | 153/164 (93.3 %) | 573.6 | 0/10 | 2/2 |
+| `seppia` + DFlash2 + KV `seal2` | `low` | 575.8 | 1,007.5\*, compiles | 150/164 (91.5 %) | 515.0 | 0/10 | 2/2 |
 
-\* `btree` decode of 1,007 tok/s is the engine's reported decode rate on a highly repetitive output after 12.7 s of reasoning; use the wall aggregate from HumanEval for cross-model comparison.
+## Measurement bugs caught and fixed
 
-There is no GGUF drafter for Qwen4 (its drafter ships in `seppia`'s own format), so the `llama.cpp` rows are the like-for-like **no-drafter** comparison with Glimmer's 57 tok/s baseline.
-
-## Read this before comparing
-
-1. **Dense vs MoE.** Glimmer reads ~30B weights per token; Qwen4 activates ~3B. The speed gap is architectural before it is anything else.
-2. **Reasoning cannot be turned off on Glimmer.** The only control is `reasoning_effort` (`low|medium|high|xhigh`, default `xhigh`); `enable_thinking=false` is ignored. All Glimmer numbers are with short reasoning. Compare with Qwen4 `low`, not `off`. Qwen4 `low` is not "thinking off" either; its `off` row is shown for reference.
-3. **Reasoning tokens eat `max_tokens`.** The original `refusal.py` (`max_tokens: 220`) returned empty answers on Glimmer and the harness counted them as refusals (false 10/10, then 2/10). With 1,200 tokens both models answer. This lab's `refusal.py` uses 1,200.
-4. **Decode metrics.** `humaneval_probe.py` prints `mean_decode_tps` counting only visible `content` tokens (Glimmer showed 97-672 tok/s). Use `agg_wall_tps`.
-5. **Different tokenizers.** The same ~100K-character needle text is 83K tokens for Glimmer and 98K for Qwen4; prefill tok/s is therefore not strictly comparable.
-6. **Engines differ.** The best Glimmer engine we could run is `llama.cpp`; Qwen4's best is `seppia`. A fair engine-for-engine row exists only for `llama.cpp` without a drafter.
-
-## What changed in `bench/`
-
-Copied from `qwen4-35b-a3b-lab/bench`. Only change: the request sends
-
-```python
-"chat_template_kwargs": {"reasoning_effort": "<REASONING_EFFORT, default low>"}   # "off" -> {"enable_thinking": false}
-```
-
-(`GLIMMER_EFFORT` is accepted as an alias), and `refusal.py` uses `max_tokens: 1200`. Everything else is unchanged.
+1. **Silent CPU fallback.** Without CUDA 13 runtime libs on `LD_LIBRARY_PATH`, `llama-server` b13413 silently fell back to CPU (9.7 tok/s). First sweep was discarded; `scripts/srv.sh` now aborts if GPU VRAM stays under 4 GiB.
+2. **Reasoning cannot be disabled on Glimmer.** `enable_thinking: false` is ignored by Glimmer's chat template; only `reasoning_effort` (`low|medium|high|xhigh`, default `xhigh`) applies. Original `refusal.py` (`max_tokens: 220`) produced empty answers counted as false refusals (10/10, then 2/10).
+3. **HumanEval default `max_tokens=1024` truncates reasoning.** Glimmer `high` scored a bogus 46 % and Qwen4 `low` dropped to 150/164. Invalid truncated runs were deleted; authoritative runs use `--max-tokens 16384`.
+4. **Unified KV flag (`-kvu`) required with `-np 8`.** Without `-kvu`, `llama-server` splits 128K into 8 × 16K slots and rejects 80K+ `realdepth` requests with HTTP 400. Added `-kvu` to `scripts/srv.sh`.
+5. **`realdepth_probe.py` TTFT bug.** Originally triggered `ttft` only on `delta.content`, ignoring `reasoning_content` tokens and inflating decode rates (e.g. 185 tok/s on no-drafter Glimmer!). Fixed to trigger on first `content` OR `reasoning_content` delta and re-measured all 4 `llama.cpp` configs with `MAX_TOKENS=600`.
+6. **`seppia` concurrency.** `seppia` returns HTTP 503 on concurrent requests, so its HumanEval `L2_*` runs use `--concurrency 1`.
 
 ## Reproduce
 
 ```bash
-# llama.cpp needs the CUDA 13 runtime libs on LD_LIBRARY_PATH, otherwise it silently runs on CPU
-# (our first sweep did: 9.7 tok/s). scripts/srv.sh fails the run if GPU memory stays low.
 GPU=1 scripts/srv.sh iq4_df2 /path/Muse-Glimmer-1.5-30B-UD-IQ4_XS.gguf \
-  -ngl 99 -fa on -c 131072 -ctk q8_0 -ctv q8_0 \
+  -ngl 99 -fa on -c 131072 -ctk q8_0 -ctv q8_0 -np 8 \
   --spec-type draft-dflash2 -md /path/dflash-Muse-Glimmer-1.5-30B-Q8_0.gguf -ngld 99 --spec-draft-n-max 16
 
 export REASONING_EFFORT=low
 python bench/short_code.py http://127.0.0.1:8013 muse-glimmer-1.5-30b iq4_df2
-python bench/humaneval_probe.py http://127.0.0.1:8013 muse-glimmer-1.5-30b iq4_df2
+python bench/humaneval_probe.py http://127.0.0.1:8013 muse-glimmer-1.5-30b iq4_df2 --max-tokens 16384 --concurrency 8
+python bench/agent_loop.py --base http://127.0.0.1:8013 --model muse-glimmer-1.5-30b --label glim --parallel 1 --out results/glim_agent.jsonl
+python scripts/summarize.py results
 ```
-
-[`scripts/`](scripts/) holds the sweep, the full-suite runners, the Qwen4 runner and the two-GPU runner (they read paths from env vars; see the header of each).
 
 ## Setup
 
 | Part | Detail |
 |---|---|
-| GPUs | 3x RTX 3090 24 GiB, tests on one or two cards, the rest of the host stayed in production |
-| CPU / RAM | AMD EPYC 7543 / 503 GiB |
+| GPUs | 3× RTX 3090 24 GiB (`sm_86`, BAR1 P2P OK across all 6 pairs) |
+| CPU / RAM | AMD EPYC 7543 / 503 GiB DDR4 |
 | Driver | NVIDIA 580.196.07 |
-| Engine | `llama.cpp` `1.2.0-dev` build 13413 (`b8d32bd4f`), CUDA 13.2 runtime; `seppia` 0.6.x for Qwen4 |
+| Engines | `llama.cpp` `1.2.0-dev` build 13413 (`b8d32bd4f`), CUDA 13.2 runtime; `seppia` 0.6.x for Qwen4 |
 | Glimmer weights | [`unsloth/Muse-Glimmer-1.5-30B-GGUF`](https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF): `UD-IQ4_XS` (14.6 GiB), `UD-Q4_K_XL` (14.6 GiB), `Q8_0` (27.6 GiB); drafter `dflash/dflash-Muse-Glimmer-1.5-30B-Q8_0.gguf` (2.8 GiB) |
 | Qwen4 weights | `UD-IQ4_XS` from [`unsloth/Qwen4-35B-A3B-GGUF`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) |
 
 ## Not done / blocked
 
-- **Official `INT4` and vLLM:** Hugging Face answers HTTP 403 `This model is not available in your region` for `meta-models/Muse-Glimmer-1.5-30B-INT4`. Not worked around; vLLM numbers are missing.
+- **Official `INT4` and vLLM:** Hugging Face returns HTTP 403 `This model is not available in your region` for `meta-models/Muse-Glimmer-1.5-30B-INT4`. Not bypassed.
 - **`-sm tensor`** crashes `llama-server` b13413 at startup (both `Q8_0` and `IQ4_XS`, 2 GPUs). Only `-sm layer` was measured.
-- Multimodal input (`mmproj`), concurrency/batching, the tool-calling agent loop, `reasoning_effort` `high`/`xhigh`, other quants (`IQ3`, `Q5`, `Q6`).
-- `seppia` does not support Glimmer's architecture as far as we know; it was not tried.
+- **`concurrency.py`** targets a dual-engine setup (`seppia` + `Strata`); parallel load is covered by `batch.py` and `agent_loop.py --parallel 4`.
+- Multimodal input (`mmproj`) has no harness probe in this suite.
 
-## Caveats
-
-- One run per probe, sampling as set in the harness (not greedy); HumanEval differences of a few tasks are noise.
-- The first sweep in this lab was invalid (CPU fallback) and was discarded; `sweep1_low.tsv` contains only the rows measured after the fix. Its `base_q4` and `df2_n3` rows are empty (parser bug) and are re-measured in `sweep2_low.tsv`.
-- Community claims (a Hacker News commenter found Glimmer better than Qwen 4 35B on one personal prompt; another called its image-to-HTML "barely usable") are anecdotes.
-
-License: MIT for this repository's code; the model has its own license (Apache 2.0 per the model card).
+License: MIT for this repository's code; model weights carry their own licenses (Apache 2.0 per the model card).

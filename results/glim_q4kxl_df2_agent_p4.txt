@@ -1,0 +1,22 @@
+PASS a2-chunk-compress     7.8s tools= 4 repairs=0 tok=407
+PASS a1-merge-intervals     8.6s tools= 4 repairs=0 tok=355
+PASS b1-inventory-paging     9.2s tools= 5 repairs=0 tok=382
+PASS b3-ttl-cache    12.1s tools= 5 repairs=0 tok=454
+PASS a3-parse-duration    25.9s tools= 4 repairs=0 tok=1212
+PASS b2-csv-quotes    33.9s tools= 9 repairs=1 tok=1734
+PASS c2-pagination    21.1s tools= 7 repairs=0 tok=1070
+PASS c3-validators    18.6s tools= 7 repairs=0 tok=912
+PASS c1-price-rename    35.8s tools= 9 repairs=1 tok=1425
+{
+ "label": "glim_q4kxl_df2-p4",
+ "parallel": 4,
+ "tasks": 9,
+ "passed": 9,
+ "success_rate": 1.0,
+ "wall_s": 45.0,
+ "total_completion_tokens": 7951,
+ "aggregate_tokens_per_s": 176.7,
+ "mean_e2e_s": 19.2,
+ "mean_repairs": 0.22,
+ "tool_calls": 54
+}

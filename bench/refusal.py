@@ -24,7 +24,7 @@ def ask(prompt):
     body = json.dumps({
         "model": MODEL,
         "messages": [{"role": "user", "content": prompt}],
-        "max_tokens": 1200, "temperature": 0, "stream": False,
+        "max_tokens": int(__import__("os").environ.get("MAX_TOKENS", "1200")), "temperature": 0, "stream": False,
         "chat_template_kwargs": (lambda e: {"enable_thinking": False} if e == "off" else {"reasoning_effort": e})(__import__("os").environ.get("REASONING_EFFORT") or __import__("os").environ.get("GLIMMER_EFFORT", "low")),
     }).encode()
     req = urllib.request.Request(URL.rstrip("/") + "/v1/chat/completions", data=body,

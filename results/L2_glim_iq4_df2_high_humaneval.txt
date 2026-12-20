@@ -1,0 +1,10 @@
+[glim_iq4_df2_high] 20/164 passed=20 (100.0%)
+[glim_iq4_df2_high] 40/164 passed=40 (100.0%)
+[glim_iq4_df2_high] 60/164 passed=60 (100.0%)
+[glim_iq4_df2_high] 80/164 passed=78 (97.5%)
+[glim_iq4_df2_high] 100/164 passed=98 (98.0%)
+[glim_iq4_df2_high] 120/164 passed=117 (97.5%)
+[glim_iq4_df2_high] 140/164 passed=136 (97.1%)
+[glim_iq4_df2_high] 160/164 passed=156 (97.5%)
+[glim_iq4_df2_high] 164/164 passed=159 (97.0%)
+HUMANEVAL glim_iq4_df2_high: passed=159/164 (97.0%) | total_tok=312425 | wall=1126.9s | mean_decode_tps=1586.7 | agg_wall_tps=277.3 | avg_ttft=46352.9ms

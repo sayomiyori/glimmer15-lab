@@ -1,0 +1,22 @@
+PASS a1-merge-intervals     9.4s tools= 4 repairs=0 tok=372
+PASS a2-chunk-compress    23.4s tools= 4 repairs=0 tok=725
+PASS a3-parse-duration    43.0s tools= 4 repairs=0 tok=958
+PASS b1-inventory-paging    10.0s tools= 5 repairs=0 tok=396
+PASS b2-csv-quotes    44.1s tools= 8 repairs=1 tok=1784
+PASS b3-ttl-cache    11.5s tools= 5 repairs=0 tok=457
+PASS c1-price-rename    27.2s tools= 8 repairs=0 tok=1122
+PASS c2-pagination    34.9s tools= 9 repairs=0 tok=1438
+PASS c3-validators    24.0s tools= 7 repairs=0 tok=997
+{
+ "label": "glim_iq4_nodraft-serial",
+ "parallel": 1,
+ "tasks": 9,
+ "passed": 9,
+ "success_rate": 1.0,
+ "wall_s": 227.6,
+ "total_completion_tokens": 8249,
+ "aggregate_tokens_per_s": 36.2,
+ "mean_e2e_s": 25.3,
+ "mean_repairs": 0.11,
+ "tool_calls": 54
+}

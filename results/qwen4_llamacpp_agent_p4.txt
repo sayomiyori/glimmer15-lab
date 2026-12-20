@@ -1,0 +1,22 @@
+PASS b1-inventory-paging     6.7s tools= 4 repairs=0 tok=273
+PASS a1-merge-intervals    10.3s tools= 4 repairs=0 tok=457
+PASS a2-chunk-compress    16.4s tools= 5 repairs=0 tok=736
+PASS b3-ttl-cache    15.8s tools= 7 repairs=0 tok=781
+PASS b2-csv-quotes    27.1s tools= 8 repairs=1 tok=1300
+PASS a3-parse-duration    34.3s tools= 5 repairs=0 tok=1628
+PASS c3-validators    35.2s tools= 9 repairs=0 tok=2410
+PASS c1-price-rename    53.9s tools= 8 repairs=0 tok=3412
+PASS c2-pagination    57.1s tools=13 repairs=1 tok=4314
+{
+ "label": "qwen4_llamacpp-p4",
+ "parallel": 4,
+ "tasks": 9,
+ "passed": 9,
+ "success_rate": 1.0,
+ "wall_s": 83.2,
+ "total_completion_tokens": 15311,
+ "aggregate_tokens_per_s": 184.0,
+ "mean_e2e_s": 28.5,
+ "mean_repairs": 0.22,
+ "tool_calls": 63
+}

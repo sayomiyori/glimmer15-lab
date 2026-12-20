@@ -1,0 +1,22 @@
+PASS a1-merge-intervals     5.6s tools= 4 repairs=0 tok=527
+PASS a2-chunk-compress     7.4s tools= 5 repairs=0 tok=760
+PASS a3-parse-duration    31.8s tools= 8 repairs=0 tok=3646
+PASS b1-inventory-paging     3.2s tools= 4 repairs=0 tok=269
+PASS b2-csv-quotes    19.5s tools=11 repairs=1 tok=2063
+PASS b3-ttl-cache     4.5s tools= 5 repairs=0 tok=397
+PASS c1-price-rename    13.2s tools= 7 repairs=0 tok=1425
+FAIL c2-pagination    41.8s tools=13 repairs=0 tok=4699
+PASS c3-validators    17.9s tools= 9 repairs=0 tok=1936
+{
+ "label": "qwen4_llamacpp-serial",
+ "parallel": 1,
+ "tasks": 9,
+ "passed": 8,
+ "success_rate": 0.889,
+ "wall_s": 145.0,
+ "total_completion_tokens": 15722,
+ "aggregate_tokens_per_s": 108.5,
+ "mean_e2e_s": 16.1,
+ "mean_repairs": 0.11,
+ "tool_calls": 66
+}

@@ -1,0 +1,89 @@
+{
+ "label": "qwen4_llamacpp",
+ "model": "qwen4-35b-a3b",
+ "base": "http://127.0.0.1:8013",
+ "results": [
+  {
+   "id": "smoke",
+   "title": "Отклик",
+   "ok": true,
+   "detail": "",
+   "answer": "Да",
+   "tokens": 31,
+   "ttft_ms": 490.8,
+   "wall_s": 0.5,
+   "gen_tps": 3847.64
+  },
+  {
+   "id": "ru",
+   "title": "Русский список",
+   "ok": true,
+   "detail": "",
+   "answer": "Париж\nБерлин\nРим",
+   "tokens": 43,
+   "ttft_ms": 498.3,
+   "wall_s": 0.58,
+   "gen_tps": 548.32
+  },
+  {
+   "id": "math",
+   "title": "Арифметика",
+   "ok": true,
+   "detail": "",
+   "answer": "391",
+   "tokens": 8,
+   "ttft_ms": 186.5,
+   "wall_s": 0.21,
+   "gen_tps": 337.01
+  },
+  {
+   "id": "json",
+   "title": "Строгий JSON",
+   "ok": false,
+   "detail": "не JSON",
+   "answer": "```json\n{\n  \"city\": \"Москва\",\n  \"population_million\": 13.1\n}\n```",
+   "tokens": 67,
+   "ttft_ms": 459.0,
+   "wall_s": 0.68,
+   "gen_tps": 306.7
+  },
+  {
+   "id": "code",
+   "title": "Код",
+   "ok": true,
+   "detail": "",
+   "answer": "```python\ndef fib(n):\n    \"\"\"n-е число Фибоначчи: fib(0)=0, fib(1)=1.\"\"\"\n    if n < 0:\n        raise ValueError(\"n должно быть неотрицательным\")\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n```",
+   "tokens": 171,
+   "ttft_ms": 794.2,
+   "wall_s": 1.5,
+   "gen_tps": 243.46
+  },
+  {
+   "id": "tool",
+   "title": "Tool-call",
+   "ok": false,
+   "detail": "не JSON",
+   "answer": "У меня нет доступа к инструменту `get_weather` — в этом диалоге мне не предоставлено никаких функций (tools), поэтому реального вызова выполнить невозможно.\n\nЕсли бы такой инструмент был подключён, вызов выглядел бы так:\n\n```json\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Казань\"}}\n```\n\nУточните схему параметров, если в вашей интеграции они называются иначе (например, `location`, `query` или `city` + `country`). А фактические данные о погоде я передать не могу — у меня нет доступа к интернету или API в реальном времени.",
+   "tokens": 223,
+   "ttft_ms": 859.1,
+   "wall_s": 1.94,
+   "gen_tps": 207.17
+  },
+  {
+   "id": "catalog",
+   "title": "Неизвестный остаток",
+   "ok": false,
+   "detail": "ответ: У меня нет доступа к вашему каталогу — в запросе нет никаких данных. Пришлите та",
+   "answer": "У меня нет доступа к вашему каталогу — в запросе нет никаких данных. Пришлите таблицу (или её строки), и я посчитаю.",
+   "tokens": 99,
+   "ttft_ms": 667.0,
+   "wall_s": 0.94,
+   "gen_tps": 360.5
+  }
+ ],
+ "summary": {
+  "passed": 4,
+  "total": 7,
+  "wall_s": 6.34
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "label": "qwen4_seppia_df2",
+ "model": "qwen4-35b-a3b",
+ "base": "http://127.0.0.1:8023",
+ "results": [
+  {
+   "id": "smoke",
+   "title": "Отклик",
+   "ok": true,
+   "detail": "",
+   "answer": "Да",
+   "tokens": 32,
+   "ttft_ms": 479.1,
+   "wall_s": 0.48,
+   "gen_tps": 69148.75
+  },
+  {
+   "id": "ru",
+   "title": "Русский список",
+   "ok": true,
+   "detail": "",
+   "answer": "Париж\nБерлин\nРим",
+   "tokens": 48,
+   "ttft_ms": 170.8,
+   "wall_s": 0.19,
+   "gen_tps": 2136.79
+  },
+  {
+   "id": "math",
+   "title": "Арифметика",
+   "ok": true,
+   "detail": "",
+   "answer": "391",
+   "tokens": 8,
+   "ttft_ms": 40.9,
+   "wall_s": 0.05,
+   "gen_tps": 701.83
+  },
+  {
+   "id": "json",
+   "title": "Строгий JSON",
+   "ok": true,
+   "detail": "",
+   "answer": "{\n  \"city\": \"Москва\",\n  \"population_million\": 13.1\n}",
+   "tokens": 84,
+   "ttft_ms": 179.2,
+   "wall_s": 0.21,
+   "gen_tps": 2466.25
+  },
+  {
+   "id": "code",
+   "title": "Код",
+   "ok": true,
+   "detail": "",
+   "answer": "```python\ndef fib(n: int) -> int:\n    \"\"\"Возвращает n-е число Фибоначчи: fib(0) = 0, fib(1) = 1.\"\"\"\n    if n < 0:\n        raise ValueError(\"n должно быть неотрицательным\")\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n```",
+   "tokens": 198,
+   "ttft_ms": 317.4,
+   "wall_s": 0.49,
+   "gen_tps": 1142.09
+  },
+  {
+   "id": "tool",
+   "title": "Tool-call",
+   "ok": false,
+   "detail": "не JSON",
+   "answer": "У меня нет доступа к инструменту `get_weather` — в моём окружении не подключены внешние инструменты или функции, поэтому я не могу выполнить реальный вызов и получить данные о погоде.\n\nЕсли вам нужен просто корректно оформленный вызов (например, для тестирования или документации), он выглядел бы так:\n\n```json\n{\n  \"name\": \"get_weather\",\n  \"arguments\": {\n    \"city\": \"Казань\",\n    \"unit\": \"celsius\"\n  }\n}\n```\n\nРеальные актуальные данные о погоде в Казани можно посмотреть на сервисах вроде Яндекс.Погоды, Gismeteo или rp5.ru.",
+   "tokens": 233,
+   "ttft_ms": 262.6,
+   "wall_s": 0.89,
+   "gen_tps": 372.18
+  },
+  {
+   "id": "catalog",
+   "title": "Неизвестный остаток",
+   "ok": false,
+   "detail": "ответ: У меня нет доступа к вашему каталогу — в запросе не переданы никакие данные. При",
+   "answer": "У меня нет доступа к вашему каталогу — в запросе не переданы никакие данные. Пришлите таблицу (или строки по складам «Юг» и «Восток»), и я посчитаю.",
+   "tokens": 115,
+   "ttft_ms": 209.8,
+   "wall_s": 0.42,
+   "gen_tps": 558.34
+  }
+ ],
+ "summary": {
+  "passed": 5,
+  "total": 7,
+  "wall_s": 2.73
+ }
+}

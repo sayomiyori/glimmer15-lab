@@ -1,0 +1,39 @@
+endpoint http://127.0.0.1:8013  model muse-glimmer-1.5-30b
+warmups 3  measured 5
+
+club temp=0.6  narrative  out= 1000.0 wall_tps=   71.1 decode_tps=   71.5 fastest_wall= 13.46s
+club temp=0.6  code       out=  594.8 wall_tps=  132.3 decode_tps=  135.2 fastest_wall=  3.58s
+lab greedy T=0 narrative  out= 1000.0 wall_tps=   67.2 decode_tps=   67.4 fastest_wall= 14.87s
+lab greedy T=0 code       out=  674.0 wall_tps=  126.0 decode_tps=  127.4 fastest_wall=  5.30s
+
+json:
+[
+  {
+    "sampler": "club temp=0.6",
+    "prompt": "narrative",
+    "completion_tokens": 1000.0,
+    "wall_tps": 71.14,
+    "decode_tps": 71.53
+  },
+  {
+    "sampler": "club temp=0.6",
+    "prompt": "code",
+    "completion_tokens": 594.8,
+    "wall_tps": 132.28,
+    "decode_tps": 135.2
+  },
+  {
+    "sampler": "lab greedy T=0",
+    "prompt": "narrative",
+    "completion_tokens": 1000.0,
+    "wall_tps": 67.19,
+    "decode_tps": 67.45
+  },
+  {
+    "sampler": "lab greedy T=0",
+    "prompt": "code",
+    "completion_tokens": 674.0,
+    "wall_tps": 126.02,
+    "decode_tps": 127.41
+  }
+]

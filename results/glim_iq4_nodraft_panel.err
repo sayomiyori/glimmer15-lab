@@ -1,0 +1,7 @@
+smoke    PASS   3715.0 tok/s  ttft 2025.2 ms  
+ru       PASS    394.6 tok/s  ttft 1976.8 ms  
+math     PASS   3974.5 tok/s  ttft 2044.2 ms  
+json     PASS    463.4 tok/s  ttft 3318.1 ms  
+code     PASS    212.9 tok/s  ttft 3007.4 ms  
+tool     PASS    150.0 tok/s  ttft 1014.1 ms  
+catalog  PASS   2115.9 tok/s  ttft 3099.3 ms  

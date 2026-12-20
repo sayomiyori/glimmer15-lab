@@ -1,0 +1,22 @@
+PASS a1-merge-intervals     7.9s tools= 4 repairs=0 tok=407
+PASS b1-inventory-paging     8.9s tools= 4 repairs=0 tok=352
+PASS a3-parse-duration     9.3s tools= 5 repairs=0 tok=1227
+PASS a2-chunk-compress     9.6s tools= 5 repairs=0 tok=754
+PASS b3-ttl-cache    11.2s tools= 5 repairs=0 tok=460
+PASS c1-price-rename    19.1s tools= 8 repairs=0 tok=1549
+PASS b2-csv-quotes    23.1s tools=11 repairs=1 tok=2692
+PASS c2-pagination    22.2s tools=11 repairs=0 tok=2484
+PASS c3-validators    17.6s tools=13 repairs=0 tok=2547
+{
+ "label": "qwen4_seppia_df2-p4",
+ "parallel": 4,
+ "tasks": 9,
+ "passed": 9,
+ "success_rate": 1.0,
+ "wall_s": 37.7,
+ "total_completion_tokens": 12472,
+ "aggregate_tokens_per_s": 331.2,
+ "mean_e2e_s": 14.3,
+ "mean_repairs": 0.11,
+ "tool_calls": 66
+}
