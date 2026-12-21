@@ -6,7 +6,7 @@ Hands-on measurements of **Muse Glimmer 1.5 30B** (Meta, Apache 2.0, dense, mult
 
 > **Cross-model comparison:** See the flagship hub [`rtx3090-llm-benchmarks`](https://github.com/sayomiyori/rtx3090-llm-benchmarks) ([live dashboard](https://sayomiyori.github.io/rtx3090-llm-benchmarks/)) for SVG charts comparing **Qwen4-35B-A3B**, **Glimmer 1.5 30B**, **GLM-5.3-Flash**, and **DeepSeek-V4.1-Flash-1214**.
 
-> **Status: 2026-12-20.** Complete single-card & 2-card baseline for Glimmer 1.5 (`llama.cpp` b13413) vs Qwen4-35B-A3B (`seppia` 0.6.x + `llama.cpp` b13413), including `panel`, `club_probe`, `realdepth`, `long_gen`, `batch 1/4/8`, 9-task `agent_loop`, and fair-budget (`--max-tokens 16384`) reasoning-effort scaling.
+> **Status: 2026-12-21.** Complete single-card & 2-card baseline for Glimmer 1.5 (`llama.cpp` b13413/b13559, `llamAmpere v0.9.1.2`, **`glimmer-turbo`**) vs Qwen4-35B-A3B (`seppia` + `llama.cpp` b13413), including `panel`, `club_probe`, `realdepth`, `long_gen`, `batch 1/4/8`, 9-task `agent_loop`, and fair-budget (`--max-tokens 16384`) reasoning-effort scaling. New Glimmer 1.5 1× RTX 3090 records come from **`glimmer-turbo` (`dflash-BF16`)**: **404.9 avg / 426.9 warm** `short_code`, **301.9** `btree`, **92.1** decode @91K, **207.0 / 365.7 / 375.4** `batch`, **6.8 s/task** agent.
 
 ## TL;DR
 
@@ -130,17 +130,23 @@ python bench/agent_loop.py --base http://127.0.0.1:8013 --model muse-glimmer-1.5
 python scripts/summarize.py results
 ```
 
-## Dec 20–21 Engine Refresh (`llama.cpp b13559` & `llamAmpere v0.9.1.2`)
+## Dec 20–21 Engine Refresh (`glimmer-turbo`, `llama.cpp b13559` & `llamAmpere v0.9.1.2`)
 
-Same weights (`UD-IQ4_XS` + `dflash2 n_max=16`, 128K, `q8_0`, `-np 8 -kvu`, `reasoning_effort=low`, 1× RTX 3090 stock). Raw logs: [`results/engine-refresh-dec20/`](results/engine-refresh-dec20/).
+Same target weights (`UD-IQ4_XS`, 128K, `q8_0`, `reasoning_effort=low`, 1× RTX 3090 stock). Raw logs: [`results/engine-refresh-dec20/`](results/engine-refresh-dec20/) and [`results/new-engines-dec21/`](results/new-engines-dec21/).
 
-| Engine | `short_code` | `btree` | `batch 1 / 4 / 8` (agg) | `realdepth` (~91K) prefill / decode |
-|---|---:|---:|---:|---:|
-| `llama.cpp b13413` (`cu132`, baseline) | 363.1 (372.5 sweep) | 268.6, compiles | 157.3 / 286.8 / 323.2 | 1,267 / **70.3** |
-| **`llama.cpp b13559` (`cu135`)** | **381.5** (**6.9×** over 55.5) | 266.1, compiles (10 cls) | **159.9 / 338.5 / 372.0** (+15.1 % @8) | 1,268 / 66.3 |
-| **`llamAmpere v0.9.1.2` (`cuda12`)** | 311.1 | 223.0, compiles (10 cls) | 151.8 / 294.5 / 367.0 (+13.6 % @8) | **1,343** (+6 %) / 49.9 |
+| Engine / Drafter | `short_code` | `btree` | `batch 1 / 4 / 8` (agg) | `realdepth` (~91K) prefill / decode | `agent_loop` (serial) |
+|---|---:|---:|---:|---:|---|
+| `llama.cpp b13413` (`cu132`, `dflash2 Q8_0`, `-np 8 -kvu`) | 363.1 (372.5 sweep) | 268.6, compiles | 157.3 / 286.8 / 323.2 | 1,267 / 70.3 | 9/9, 7.8 s/task |
+| `llama.cpp b13559` (`cu135`, `dflash2 Q8_0`, `-np 8 -kvu`) | 381.5 (6.9×) | 266.1, compiles (10 cls) | 159.9 / 338.5 / 372.0 | 1,268 / 66.3 | - |
+| `llamAmpere v0.9.1.2` (`cuda12`, `dflash2 Q8_0`, `-np 8 -kvu`) | 311.1 | 223.0, compiles (10 cls) | 151.8 / 294.5 / 367.0 | **1,343** (+6 %) / 49.9 | - |
+| **[`glimmer-turbo`](https://github.com/NevermindNilas/glimmer-turbo) (`dflash-BF16`, tree `N=32`, `-np 1`)** | **404.9** (426.9 warm, **7.3×**) | **301.9**, compiles (10 cls) | - | 1,233 / **92.1** (+39 % vs `b13559`) | **9/9, 6.8 s/task** (128.4 tok/s, 54 calls, 0.22 repairs) |
+| **[`glimmer-turbo`](https://github.com/NevermindNilas/glimmer-turbo) (`dflash-BF16`, `df2`, `-np 8 -kvu`)** | 396.5 (396.5–396.6) | - | **207.0 / 365.7 / 375.4** (0 err) | - | - |
 
-Note: on `llama.cpp b13559`, `cudart-llama-b13559-bin-ubuntu-cuda-13.5-x64` extracts into a sibling directory; include both directories on `LD_LIBRARY_PATH` to avoid silent CPU fallback.
+`glimmer-turbo` tree (`-np 1`) `club_probe` (`wall_tps`): T=0.6 **90.8** narrative / **171.2** code (+28 %/+29 % vs `b13413`), T=0 **97.7** / **154.1** (+45 %/+22 %).
+
+Notes:
+- **Drafter gotcha (`glimmer-turbo`):** `ggml_dflash2_lattice` asserts `GGML_TYPE_BF16` (`Q8_0` drafter crashes at startup). Download the open Unsloth `dflash-Muse-Glimmer-1.5-30B-BF16.gguf` (5.2 GiB); `meta-models` stays HTTP 403. Built on clean CUDA 12.8 `sm_86` (server CUDA 13 headers triggered `#error` in CCCL); `nvml.h` pulled from conda-forge `cuda-nvml-dev-12.8.90`.
+- On `llama.cpp b13559`, `cudart-llama-b13559-bin-ubuntu-cuda-13.5-x64` extracts into a sibling directory; include both directories on `LD_LIBRARY_PATH` to avoid silent CPU fallback.
 
 ## Setup
 

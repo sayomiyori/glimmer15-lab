@@ -6,7 +6,7 @@
 
 > **Общее сравнение 4 моделей:** см. флагманский хаб [`rtx3090-llm-benchmarks`](https://github.com/sayomiyori/rtx3090-llm-benchmarks) ([интерактивный дашборд](https://sayomiyori.github.io/rtx3090-llm-benchmarks/)) с SVG-графиками по **Qwen4-35B-A3B**, **Glimmer 1.5 30B**, **GLM-5.3-Flash** и **DeepSeek-V4.1-Flash-1214**.
 
-> **Статус: 20.12.2026.** Полный прогон Glimmer 1.5 (`llama.cpp` b13413) против Qwen4-35B-A3B (`seppia` 0.6.x + `llama.cpp` b13413), включая `panel`, `club_probe`, `realdepth`, `long_gen`, `batch 1/4/8`, агентный цикл на 9 задач и честный свип уровней рассуждения (`--max-tokens 16384`).
+> **Статус: 21.12.2026.** Полный прогон Glimmer 1.5 (`llama.cpp` b13413/b13559, `llamAmpere v0.9.1.2`, **`glimmer-turbo`**) против Qwen4-35B-A3B (`seppia` + `llama.cpp` b13413), включая `panel`, `club_probe`, `realdepth`, `long_gen`, `batch 1/4/8`, агентный цикл на 9 задач и честный свип уровней рассуждения (`--max-tokens 16384`). Новые рекорды Glimmer 1.5 на 1× RTX 3090 у **`glimmer-turbo` (`dflash-BF16`)**: **404,9 средн. / 426,9 прогрет.** `short_code`, **301,9** `btree`, **92,1** декод @91K, **207,0 / 365,7 / 375,4** `batch`, **6,8 с/задача** агент.
 
 ## Коротко
 
@@ -122,17 +122,23 @@ python bench/agent_loop.py --base http://127.0.0.1:8013 --model muse-glimmer-1.5
 python scripts/summarize.py results
 ```
 
-## Обновление движков (20–21 декабря): `llama.cpp b13559` и `llamAmpere v0.9.1.2`
+## Обновление движков (20–21 декабря): `glimmer-turbo`, `llama.cpp b13559` и `llamAmpere v0.9.1.2`
 
-Те же веса (`UD-IQ4_XS` + `dflash2 n_max=16`, 128K, `q8_0`, `-np 8 -kvu`, `reasoning_effort=low`, 1× RTX 3090 сток). Сырые логи: [`results/engine-refresh-dec20/`](results/engine-refresh-dec20/).
+Те же веса (`UD-IQ4_XS`, 128K, `q8_0`, `reasoning_effort=low`, 1× RTX 3090 сток). Сырые логи: [`results/engine-refresh-dec20/`](results/engine-refresh-dec20/) и [`results/new-engines-dec21/`](results/new-engines-dec21/).
 
-| Движок | `short_code` | `btree` | `batch 1 / 4 / 8` (агрегат) | `realdepth` (~91K) префилл / декод |
-|---|---:|---:|---:|---:|
-| `llama.cpp b13413` (`cu132`, база) | 363,1 (372,5 sweep) | 268,6, компилируется | 157,3 / 286,8 / 323,2 | 1 267 / **70,3** |
-| **`llama.cpp b13559` (`cu135`)** | **381,5** (**6,9×** к 55,5) | 266,1, компилируется (10 кл.) | **159,9 / 338,5 / 372,0** (+15,1 % @8) | 1 268 / 66,3 |
-| **`llamAmpere v0.9.1.2` (`cuda12`)** | 311,1 | 223,0, компилируется (10 кл.) | 151,8 / 294,5 / 367,0 (+13,6 % @8) | **1 343** (+6 %) / 49,9 |
+| Движок / драфтер | `short_code` | `btree` | `batch 1 / 4 / 8` (агрегат) | `realdepth` (~91K) префилл / декод | `agent_loop` (serial) |
+|---|---:|---:|---:|---:|---|
+| `llama.cpp b13413` (`cu132`, `dflash2 Q8_0`, `-np 8 -kvu`) | 363,1 (372,5 sweep) | 268,6, компилируется | 157,3 / 286,8 / 323,2 | 1 267 / 70,3 | 9/9, 7,8 с/задача |
+| `llama.cpp b13559` (`cu135`, `dflash2 Q8_0`, `-np 8 -kvu`) | 381,5 (6,9×) | 266,1, компилируется (10 кл.) | 159,9 / 338,5 / 372,0 | 1 268 / 66,3 | - |
+| `llamAmpere v0.9.1.2` (`cuda12`, `dflash2 Q8_0`, `-np 8 -kvu`) | 311,1 | 223,0, компилируется (10 кл.) | 151,8 / 294,5 / 367,0 | **1 343** (+6 %) / 49,9 | - |
+| **[`glimmer-turbo`](https://github.com/NevermindNilas/glimmer-turbo) (`dflash-BF16`, tree `N=32`, `-np 1`)** | **404,9** (426,9 прогрет., **7,3×**) | **301,9**, компилируется (10 кл.) | - | 1 233 / **92,1** (+39 % к `b13559`) | **9/9, 6,8 с/задача** (128,4 ток/с, 54 вызова, 0,22 ремонта) |
+| **[`glimmer-turbo`](https://github.com/NevermindNilas/glimmer-turbo) (`dflash-BF16`, `df2`, `-np 8 -kvu`)** | 396,5 (396,5–396,6) | - | **207,0 / 365,7 / 375,4** (0 ош.) | - | - |
 
-Важно: у `llama.cpp b13559` архив `cudart` распаковывается в соседнюю директорию — добавьте обе директории в `LD_LIBRARY_PATH`, иначе сервер молча откатится на CPU.
+`glimmer-turbo` tree (`-np 1`) `club_probe` (`wall_tps`): T=0,6 **90,8** эссе / **171,2** код (+28 %/+29 % к `b13413`), T=0 **97,7** / **154,1** (+45 %/+22 %).
+
+Заметки:
+- **Подводный камень с драфтером (`glimmer-turbo`):** `ggml_dflash2_lattice` требует `GGML_TYPE_BF16` (`Q8_0` драфтер падает на старте). Нужен открытый Unsloth `dflash-Muse-Glimmer-1.5-30B-BF16.gguf` (5,2 ГиБ); `meta-models` остаётся под HTTP 403. Сборка шла на чистом CUDA 12.8 `sm_86` (системные заголовки CUDA 13 падали в CCCL); `nvml.h` взят из conda-forge `cuda-nvml-dev-12.8.90`.
+- У `llama.cpp b13559` архив `cudart` распаковывается в соседнюю директорию — добавьте обе директории в `LD_LIBRARY_PATH`, иначе сервер молча откатится на CPU.
 
 ## Стенд
 
