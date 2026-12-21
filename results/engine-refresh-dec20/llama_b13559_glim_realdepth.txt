@@ -1,0 +1,5 @@
+prompt=90909 tok  out=300 tok  prefill=71.7s (1268 tok/s)  decode=66.3 tok/s  wall=76.2s
+--- начало ответа ---
+## Резюме
+
+Документ — инженерный журнал локального стенда **3× RTX 3090 (72 GiB, без NVLink), AMD EPYC 7543, 503 GiB RAM, Ubuntu 24

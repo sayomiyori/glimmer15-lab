@@ -130,6 +130,18 @@ python bench/agent_loop.py --base http://127.0.0.1:8013 --model muse-glimmer-1.5
 python scripts/summarize.py results
 ```
 
+## Dec 20–21 Engine Refresh (`llama.cpp b13559` & `llamAmpere v0.9.1.2`)
+
+Same weights (`UD-IQ4_XS` + `dflash2 n_max=16`, 128K, `q8_0`, `-np 8 -kvu`, `reasoning_effort=low`, 1× RTX 3090 stock). Raw logs: [`results/engine-refresh-dec20/`](results/engine-refresh-dec20/).
+
+| Engine | `short_code` | `btree` | `batch 1 / 4 / 8` (agg) | `realdepth` (~91K) prefill / decode |
+|---|---:|---:|---:|---:|
+| `llama.cpp b13413` (`cu132`, baseline) | 363.1 (372.5 sweep) | 268.6, compiles | 157.3 / 286.8 / 323.2 | 1,267 / **70.3** |
+| **`llama.cpp b13559` (`cu135`)** | **381.5** (**6.9×** over 55.5) | 266.1, compiles (10 cls) | **159.9 / 338.5 / 372.0** (+15.1 % @8) | 1,268 / 66.3 |
+| **`llamAmpere v0.9.1.2` (`cuda12`)** | 311.1 | 223.0, compiles (10 cls) | 151.8 / 294.5 / 367.0 (+13.6 % @8) | **1,343** (+6 %) / 49.9 |
+
+Note: on `llama.cpp b13559`, `cudart-llama-b13559-bin-ubuntu-cuda-13.5-x64` extracts into a sibling directory; include both directories on `LD_LIBRARY_PATH` to avoid silent CPU fallback.
+
 ## Setup
 
 | Part | Detail |
